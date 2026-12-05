@@ -1,49 +1,31 @@
 <mxfile host="app.diagrams.net" agent="Codex">
   <diagram id="command-workflow" name="研究処理フローチャート（コマンド単位）">
-    <mxGraphModel dx="391906" dy="245061" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="410475" dy="256188" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="C00" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="0 外部Wikidata検索&lt;br&gt;処理：「Wikidata Query Service」でQ5113（bird）&lt;br&gt;下流の全ノードを検索&lt;br&gt;出力：data/raw/wikidata/query.tsv" vertex="1">
           <mxGeometry height="125" width="330" x="20" y="20" as="geometry" />
         </mxCell>
-        <mxCell id="O00" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/raw/wikidata/query.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="-465" as="geometry" />
-        </mxCell>
         <mxCell id="out_C00" edge="1" parent="1" source="C00" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O00" />
         <mxCell id="C01" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="1B make extract-qids&#xa;入力：query.tsv&#xa;処理：item URL→QID抽出・重複除去・Q5113補完&#xa;出力：data/interim/wikidata/bird_qids.tsv" vertex="1">
           <mxGeometry height="125" width="330" x="20" y="175" as="geometry" />
-        </mxCell>
-        <mxCell id="O01" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/interim/wikidata/bird_qids.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="-310" as="geometry" />
         </mxCell>
         <mxCell id="out_C01" edge="1" parent="1" source="C01" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O01" />
         <mxCell id="C02" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="1A make download-wikidata-dump&lt;br&gt;入力：Wikidata dump配布元&lt;br&gt;処理：dumpを保存（対象QIDのentityを含む）&lt;br&gt;出力：data/raw/wikidata/dumps/latest-all.json.bz2" vertex="1">
           <mxGeometry height="125" width="330" x="-340" y="175" as="geometry" />
         </mxCell>
-        <mxCell id="O02" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/raw/wikidata/dumps/latest-all.json.bz2" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="-155" as="geometry" />
-        </mxCell>
         <mxCell id="out_C02" edge="1" parent="1" source="C02" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O02" />
         <mxCell id="C03" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="2 make extract-dump-json&lt;br&gt;入力：bird_qids.tsv + latest-all.json.bz2&lt;br&gt;処理：latest-all.json.bz2からbird_qids.tsv&amp;nbsp;に含まれる対象QIDのみsharedディレクトリの配下へQID別entity JSONとして出力&lt;br&gt;出力：data/interim/wikidata/json/&amp;lt;1桁目&amp;gt;/&amp;lt;2桁目&amp;gt;/Qxxxx.json" vertex="1">
           <mxGeometry height="125" width="330" x="-150" y="430" as="geometry" />
-        </mxCell>
-        <mxCell id="O03" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/interim/wikidata/json/&lt;1桁目&gt;/&lt;2桁目&gt;/Qxxxx.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" as="geometry" />
         </mxCell>
         <mxCell id="out_C03" edge="1" parent="1" source="C03" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O03" />
         <mxCell id="C04" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="3 make build-ontology&#xa;入力：QID別entity JSON&#xa;処理：entityをontologyレコードへ変換&#xa;出力：data/processed/bird_ontology.pkl" vertex="1">
           <mxGeometry height="90" width="330" x="21" y="630" as="geometry" />
         </mxCell>
-        <mxCell id="O04" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/processed/bird_ontology.pkl" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="155" as="geometry" />
-        </mxCell>
         <mxCell id="out_C04" edge="1" parent="1" source="C04" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O04" />
         <mxCell id="C05" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="4A make build-graph&lt;br&gt;入力：bird_ontology.pkl&lt;br&gt;処理：属性名parent_taxonとchild間の関係からQIDをノードとした有向グラフを構築．（親が未知の場合は空白ノード：placeholderとする）&lt;br&gt;出力：data/processed/graph/bird_taxonomy_graph.pkl" vertex="1">
           <mxGeometry height="125" width="330" x="20" y="795" as="geometry" />
-        </mxCell>
-        <mxCell id="O05" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/processed/graph/bird_taxonomy_graph.pkl" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="310" as="geometry" />
         </mxCell>
         <mxCell id="out_C05" edge="1" parent="1" source="C05" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O05" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-68" edge="1" parent="1" source="C06" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="C28">
@@ -52,61 +34,34 @@
         <mxCell id="C06" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="4D make build-taxon-labels&lt;br&gt;入力：bird_taxonomy_graph.pkl&lt;br&gt;処理：各ノードの空欄のorderおよびfamilyに，直近の祖先のノードのorderおよびfamilyのlabelを割当&lt;br&gt;出力：data/processed/taxonomy/qid_taxon_labels.tsv + .json + meta.json" vertex="1">
           <mxGeometry height="125" width="330" x="1995" y="3150" as="geometry" />
         </mxCell>
-        <mxCell id="O06" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/processed/taxonomy/qid_taxon_labels.tsv + .json + meta.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="465" as="geometry" />
-        </mxCell>
         <mxCell id="out_C06" edge="1" parent="1" source="C06" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O06" />
         <mxCell id="C07" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="4C make extract-xeno-canto-ids&lt;br&gt;入力：bird_ontology.pkl + bird_taxonomy_graph.pkl&lt;br&gt;処理：species IDを持つ葉ノードのQIDを抽出&lt;br&gt;出力：data/interim/wikidata/bird_xeno_canto_ids.tsv" vertex="1">
           <mxGeometry height="125" width="330" x="-340" y="950" as="geometry" />
-        </mxCell>
-        <mxCell id="O07" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/interim/wikidata/bird_xeno_canto_ids.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="620" as="geometry" />
         </mxCell>
         <mxCell id="out_C07" edge="1" parent="1" source="C07" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O07" />
         <mxCell id="C08" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="5 make fetch-xeno-canto-recording-json&lt;br&gt;入力：bird_xeno_canto_ids.tsv + API key&lt;br&gt;処理：sp/q:A、page=1、per_page=20、since=2025-05-01で取得&lt;br&gt;出力：data/interim/xeno-canto/api_recordings//page*.json&lt;br&gt;（API page JSON）" vertex="1">
           <mxGeometry height="125" width="330" x="-340" y="1140" as="geometry" />
         </mxCell>
-        <mxCell id="O08" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/interim/xeno-canto/api_recordings/&lt;QID&gt;/page*.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="775" as="geometry" />
-        </mxCell>
         <mxCell id="out_C08" edge="1" parent="1" source="C08" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O08" />
         <mxCell id="C09" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="6 make extract-xeno-canto-recording-ids&#xa;入力：API page JSON&#xa;処理：ページ順にrecording IDを抽出・重複除去&#xa;出力：data/interim/xeno-canto/recording_map.json" vertex="1">
           <mxGeometry height="125" width="330" x="-340" y="1450" as="geometry" />
-        </mxCell>
-        <mxCell id="O09" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/interim/xeno-canto/recording_map.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="930" as="geometry" />
         </mxCell>
         <mxCell id="out_C09" edge="1" parent="1" source="C09" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O09" />
         <mxCell id="C10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="7 make fetch-xeno-canto-audio&lt;br&gt;入力：recording_map.json + recording URL&lt;br&gt;処理：API page JSONから音声の品質がAのrecording URLを抽出．QIDごとに最大抽出件数は20件．recording URL先に音声ファイルがない場合は空とする．音声は冒頭から15秒までを切出す&lt;br&gt;出力：data/raw/xeno-canto//. + manifest&lt;br&gt;（xeno-cantoディレクトリ下の音声ファイルをraw audioとする）" vertex="1">
           <mxGeometry height="125" width="330" x="-340" y="1680" as="geometry" />
         </mxCell>
-        <mxCell id="O10" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/raw/xeno-canto/&lt;QID&gt;/&lt;recording_id&gt;.&lt;ext&gt; + manifest" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1085" as="geometry" />
-        </mxCell>
         <mxCell id="out_C10" edge="1" parent="1" source="C10" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O10" />
         <mxCell id="C11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="8W make build-audio-embeddings-wav2vec2&lt;br&gt;入力：raw audio&lt;br&gt;処理：wav2vec2-base-960hによる埋め込み作成．設定は16kHzで各wavファイル全体を処理し，&lt;br&gt;時間フレーム方向で平均したベクトルを出力" vertex="1">
           <mxGeometry height="125" width="330" x="-761" y="1885" as="geometry" />
-        </mxCell>
-        <mxCell id="O11" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/audio/wav2vec2/&lt;model&gt;/&lt;run&gt;/embeddings.npy + manifest" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1240" as="geometry" />
         </mxCell>
         <mxCell id="out_C11" edge="1" parent="1" source="C11" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O11" />
         <mxCell id="C12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="8B make build-audio-embeddings-birdnet-gpu&lt;br&gt;入力：raw audio&lt;br&gt;処理：BirdNET acoustic 2.4によるによる埋め込み作成．設定は&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;pb，48kHz，windowサイズは&lt;/span&gt;&lt;span style=&quot;background-color: transparent; color: light-dark(#000000, var(--ge-light-color, #ffffff));&quot;&gt;3秒，&lt;br&gt;&lt;/span&gt;時間フレーム方向で平均したベクトルを出力" vertex="1">
           <mxGeometry height="125" width="330" x="-341" y="1885" as="geometry" />
         </mxCell>
-        <mxCell id="O12" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/audio/birdnet/&lt;model&gt;/&lt;run&gt;/embeddings.npy + manifest" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1395" as="geometry" />
-        </mxCell>
         <mxCell id="out_C12" edge="1" parent="1" source="C12" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O12" />
-        <mxCell id="O13" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/audio/perch/&lt;model&gt;/&lt;run&gt;/embeddings.npy + manifest" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1550" as="geometry" />
-        </mxCell>
         <mxCell id="out_C13" edge="1" parent="1" source="C13" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O13" />
         <mxCell id="C14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="4B make build-language-surface-manifest&lt;br&gt;入力：bird_ontology.pkl&lt;br&gt;処理：各QIDごとにen_name，enwiki_title，ja_name，jawiki_titleが空・重複であるものを除去．&lt;br&gt;en/jaの言語ごとに代表文字列を意味するordinalを付与&lt;br&gt;出力：data/processed/language//surface_manifest.tsv" vertex="1">
           <mxGeometry height="110" width="330" x="-1330" y="1630" as="geometry" />
-        </mxCell>
-        <mxCell id="O14" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/processed/language/&lt;en|ja&gt;/surface_manifest.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1705" as="geometry" />
         </mxCell>
         <mxCell id="out_C14" edge="1" parent="1" source="C14" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O14" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-34" edge="1" parent="1" source="C15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5sPo0Cs-Y_7tHh5cRBhe-33">
@@ -115,9 +70,6 @@
         <mxCell id="C15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="9B make build-language-embeddings&lt;br&gt;入力：surface_manifest.tsv&lt;br&gt;処理：英日BERTを使って埋め込みを作成&lt;br&gt;設定はmax_length=32、padding/truncation、attention mask mean pooling&lt;br&gt;出力：data/external/embeddings/language///embeddings.npy + IDs + metadata" vertex="1">
           <mxGeometry height="125" width="330" x="-1330" y="1870" as="geometry" />
         </mxCell>
-        <mxCell id="O15" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/language/&lt;en|ja&gt;/&lt;run&gt;/embeddings.npy + IDs + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="1860" as="geometry" />
-        </mxCell>
         <mxCell id="out_C15" edge="1" parent="1" source="C15" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O15" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-44" edge="1" parent="1" source="C16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="5sPo0Cs-Y_7tHh5cRBhe-43">
           <mxGeometry relative="1" as="geometry" />
@@ -125,25 +77,10 @@
         <mxCell id="C16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="9 make build-〈手法名〉-embeddings&lt;br&gt;入力：bird_taxonomy_graph.pkl&lt;br&gt;処理：音声埋め込みの作成．設定はhttps://app.notion.com/p/parameters-memo-369ff4d96c5a801e8ec9dfe01442d90e?source=copy_linkを参照" vertex="1">
           <mxGeometry height="90" width="420" x="470" y="1600" as="geometry" />
         </mxCell>
-        <mxCell id="O16" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/graph/gcn/&lt;run&gt;/embeddings.npy + qids + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2015" as="geometry" />
-        </mxCell>
         <mxCell id="out_C16" edge="1" parent="1" source="C16" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O16" />
-        <mxCell id="O17" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/graph/graphsage/&lt;run&gt;/embeddings.npy + qids + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2170" as="geometry" />
-        </mxCell>
         <mxCell id="out_C17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O17" />
-        <mxCell id="O18" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/graph/grace/&lt;run&gt;/embeddings.npy + qids + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2325" as="geometry" />
-        </mxCell>
         <mxCell id="out_C18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O18" />
-        <mxCell id="O19" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/graph/node2vec/&lt;run&gt;/embeddings.npy + qids + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2480" as="geometry" />
-        </mxCell>
         <mxCell id="out_C19" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O19" />
-        <mxCell id="O20" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/graph/transe/&lt;run&gt;/embeddings.npy + qids + metadata" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2635" as="geometry" />
-        </mxCell>
         <mxCell id="out_C20" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O20" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-49" edge="1" parent="1" source="C21" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="C24">
           <mxGeometry relative="1" as="geometry" />
@@ -154,22 +91,13 @@
         <mxCell id="C21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="10 selected_runs固定&lt;br&gt;入力：なし&lt;br&gt;処理：使用する埋め込みの条件・生成日を人手で選択し、selected_runs.jsonのlabel/pathに入力&lt;br&gt;出力：data/external/embeddings/selected_runs.json" vertex="1">
           <mxGeometry height="90" width="330" x="1760" y="2285" as="geometry" />
         </mxCell>
-        <mxCell id="O21" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="data/external/embeddings/selected_runs.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2790" as="geometry" />
-        </mxCell>
         <mxCell id="out_C21" edge="1" parent="1" source="C21" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O21" />
-        <mxCell id="O22" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp1/common_qids.tsv + run_qid_counts.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="2945" as="geometry" />
-        </mxCell>
         <mxCell id="out_C22" edge="1" parent="1" source="C22" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O22" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-27" edge="1" parent="1" source="C23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="C25">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="C23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="11R make collect-xeno-canto-num-recordings&lt;br&gt;入力：API page JSON&lt;br&gt;処理：xeno-cantサイト上の総録音件数である&lt;br&gt;API numRecordingsをQID単位で収集&lt;br&gt;出力：experiments/exp1/qid_num_recordings.tsv" vertex="1">
           <mxGeometry height="125" width="330" x="819" y="2532" as="geometry" />
-        </mxCell>
-        <mxCell id="O23" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp1/qid_num_recordings.tsv" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3100" as="geometry" />
         </mxCell>
         <mxCell id="out_C23" edge="1" parent="1" source="C23" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O23" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-51" edge="1" parent="1" source="C24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.25;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="C25">
@@ -180,9 +108,6 @@
         <mxCell id="C24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="12A make run-exp1-simmatrix&#xa;入力：selected/complete runs&#xa;処理：共通QID、QID順、L2 cosine行列、audio窓平均&#xa;出力：experiments/exp1/&lt;run&gt;/{similarity.npy,heatmap.png,distribution.png,matrix_qids.json,metadata}" vertex="1">
           <mxGeometry height="90" width="460" x="1340" y="2515" as="geometry" />
         </mxCell>
-        <mxCell id="O24" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp1/&lt;run&gt;/{similarity.npy,heatmap.png,distribution.png,matrix_qids.json,metadata}" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3255" as="geometry" />
-        </mxCell>
         <mxCell id="out_C24" edge="1" parent="1" source="C24" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O24" />
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-30" edge="1" parent="1" source="C25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;" target="C28">
           <mxGeometry relative="1" as="geometry">
@@ -192,40 +117,22 @@
         <mxCell id="C25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="12B make run-exp1-simmatrix-ordered&lt;br&gt;入力：各モダリティごとのembeddings.np，/selected_runs.json&amp;nbsp;+ /common_qids.tsv&amp;nbsp;+ qid_num_recordings.tsv&lt;br&gt;処理：録音数降順で上位100件を抽出（QID昇順），各モダリティごとの埋込み類似度のheatmap，および類似度の分布の図を作成．&lt;br&gt;出力：experiments/exp1_ordered//{heatmap.png,distribution.png}" vertex="1">
           <mxGeometry height="125" width="330" x="819" y="2862" as="geometry" />
         </mxCell>
-        <mxCell id="O25" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp1_ordered/&lt;run&gt;/{heatmap.png,distribution.png}" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3410" as="geometry" />
-        </mxCell>
         <mxCell id="out_C25" edge="1" parent="1" source="C25" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O25" />
         <mxCell id="C26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="12C make run-exp2-integrated-graph&lt;br&gt;入力：各モダリティごとのembeddings.npy&amp;nbsp;+ common_qids.tsv&amp;nbsp;&amp;nbsp;+ qid_num_recordings.tsv&amp;nbsp;+ bird_taxonomy_graph.pkl&lt;br&gt;処理：各モダリティから埋め込み手法をそれぞれ選択し，統合した埋め込みを作成．統合した埋め込みについて，埋め込み間の類似度が上位5％であるノード同士のエッジのみをグラフとして描画．個別の埋め込み（あるモダリティの埋め込みの手法を一つ選択）についても同様の処理を行い，グラフとして描画．&lt;br&gt;設定は，union weight=max，layout共有&lt;br&gt;出力：experiments/exp2//{graph,language,audio,integrated}.svg + metadata.json" vertex="1">
           <mxGeometry height="180" width="440" x="-396.5" y="3110" as="geometry" />
         </mxCell>
-        <mxCell id="O26" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp2/&lt;run-combination&gt;/{graph,language,audio,integrated}.svg + metadata.json" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3565" as="geometry" />
-        </mxCell>
         <mxCell id="out_C26" edge="1" parent="1" source="C26" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O26" />
-        <mxCell id="O27" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp3/sub1_audio/&lt;run&gt;/{per_query.tsv,summary.tsv,metadata.json}" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3720" as="geometry" />
-        </mxCell>
         <mxCell id="out_C27" edge="1" parent="1" source="C27" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O27" />
         <mxCell id="C28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="13B make run-exp3-search&lt;br&gt;入力：qid_taxon_labels.tsv&amp;nbsp;+ 各モダリティごとのembeddings.npy&amp;nbsp;&lt;br&gt;処理：各モダリティから埋め込み手法（あるモダリティを未使用も含む）をそれぞれ選択し，統合した埋め込みを作成．クエリに対してQIDを統合した埋め込みに基づきcosine類似度順で並べる．クエリのlabelと一致するlabelを持つQIDを正解と定義し，ランキング評価指標により評価．&lt;br&gt;出力：experiments/exp3/taxon_probe/" vertex="1">
           <mxGeometry height="125" width="330" x="819" y="3150" as="geometry" />
-        </mxCell>
-        <mxCell id="O28" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp3/taxon_probe/&lt;pattern&gt;/&lt;rank&gt;/&lt;run&gt;/{per_query.tsv,summary.tsv,metadata.json}" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="3875" as="geometry" />
         </mxCell>
         <mxCell id="out_C28" edge="1" parent="1" source="C28" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O28" />
         <mxCell id="C29" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="14 Taxon probe結果集約&#xa;入力：C28の結果&#xa;処理：rank・pattern・run組合せを保って集約&#xa;出力：experiments/exp3/taxon_probe/以下の集約結果" vertex="1">
           <mxGeometry height="125" width="330" x="2250" y="3390" as="geometry" />
         </mxCell>
-        <mxCell id="O29" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="experiments/exp3/taxon_probe/以下の集約結果" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="4030" as="geometry" />
-        </mxCell>
         <mxCell id="out_C29" edge="1" parent="1" source="C29" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O29" />
         <mxCell id="C30" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" value="15 再現用成果物固定&#xa;入力：C01〜C29の入出力&#xa;処理：本体・行対応・run・QID・label・代表値を一組で保管&#xa;出力：再現用成果物一式" vertex="1">
           <mxGeometry height="125" width="330" x="2250" y="3545" as="geometry" />
-        </mxCell>
-        <mxCell id="O30" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#666666;fontSize=10;" value="再現用成果物一式" vertex="1">
-          <mxGeometry height="75" width="310" x="3890" y="4185" as="geometry" />
         </mxCell>
         <mxCell id="out_C30" edge="1" parent="1" source="C30" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;html=1;" target="O30" />
         <mxCell id="d0" edge="1" parent="1" source="C00" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=block;html=1;" target="C01" />
@@ -277,136 +184,34 @@
         <mxCell id="d46" edge="1" parent="1" source="C26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=block;html=1;" target="C30" />
         <mxCell id="d47" edge="1" parent="1" source="C27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=block;html=1;" target="C30" />
         <mxCell id="d48" edge="1" parent="1" source="C29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;endArrow=block;html=1;" target="C30" />
-        <mxCell id="S01" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：QIDリスト&#xa;query.tsvは外部検索結果。再検索せず、bird_qids.tsvがdump抽出対象を固定する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="-490" as="geometry" />
-        </mxCell>
         <mxCell id="sedge0" edge="1" parent="1" source="C01" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S01" />
-        <mxCell id="S02" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：ontology→graph&#xa;ontology 1レコード=graph 1ノード。parent_taxonは親→子の有向辺。未知親はplaceholder。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="-335" as="geometry" />
-        </mxCell>
         <mxCell id="sedge1" edge="1" parent="1" source="C05" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S02" />
-        <mxCell id="S03" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：surfaceと行対応&#xa;surface_manifest 1行=embeddings 1行。surface_id/qid/ordinalで表層形を追跡する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="-180" as="geometry" />
-        </mxCell>
         <mxCell id="sedge2" edge="1" parent="1" source="C14" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S03" />
-        <mxCell id="S04" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Taxon label&#xa;対象自身を除きparent方向の最近傍祖先。13Bの正解ラベルに使い、学習入力にはしない。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="-25" as="geometry" />
-        </mxCell>
         <mxCell id="sedge3" edge="1" parent="1" source="C06" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S04" />
-        <mxCell id="S05" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：API録音とlocal audio&#xa;numRecordingsはAPI件数、recording_mapはID列、raw audioは取得成功ファイル。値を混同しない。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="130" as="geometry" />
-        </mxCell>
         <mxCell id="sedge4" edge="1" parent="1" source="C08" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S05" />
-        <mxCell id="S06" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：音声の粒度&#xa;audio_manifest 1行=窓。同じ(QID,relative_path)を平均し、実験では録音/QID単位へ集約する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="285" as="geometry" />
-        </mxCell>
         <mxCell id="sedge5" edge="1" parent="1" source="C11" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S06" />
-        <mxCell id="S07" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：graph行対応&#xa;全graph手法でqids[i]とembeddings[i]を固定。initial embeddingは学習可能表現で固定one-hotではない。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="440" as="geometry" />
-        </mxCell>
         <mxCell id="sedge6" edge="1" parent="1" source="C16" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S07" />
-        <mxCell id="S08" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：graph手法&#xa;GCN/SAGE/GRACEは伝播、Node2Vecはwalk/window、TransEはparent_taxon三つ組。metadata/traceで条件確認。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="595" as="geometry" />
-        </mxCell>
         <mxCell id="sedge7" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S08" />
-        <mxCell id="S09" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：言語集約&#xa;max32 token、padding mask付きmean pooling。特殊token別除外とprojectionはない。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="750" as="geometry" />
-        </mxCell>
         <mxCell id="sedge8" edge="1" parent="1" source="C15" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S09" />
-        <mxCell id="S10" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：run&#xa;runは1回の埋込み生成ディレクトリ。selected_runs.jsonが手法/モデルごとのpathを固定する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="905" as="geometry" />
-        </mxCell>
         <mxCell id="sedge9" edge="1" parent="1" source="C21" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S10" />
-        <mxCell id="S11" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：共通QID&#xa;common_qidsは集合交差。complete_qid_countはrunと他modality共通集合の交差件数。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="1060" as="geometry" />
-        </mxCell>
         <mxCell id="sedge10" edge="1" parent="1" source="C22" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S11" />
-        <mxCell id="S12" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：similarity matrix&#xa;同じQID順でL2正規化後の内積。12Bだけ録音数順上位100件へ制限する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="1215" as="geometry" />
-        </mxCell>
         <mxCell id="sedge11" edge="1" parent="1" source="C24" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S12" />
-        <mxCell id="S13" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：統合graph&#xa;各modalityの対角除外p95以上を辺にし、同一pairをunion。union_thresholdは再選別しない。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="1370" as="geometry" />
-        </mxCell>
         <mxCell id="sedge12" edge="1" parent="1" source="C26" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S13" />
-        <mxCell id="S14" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：音声検索&#xa;query/候補は録音単位。同QID別録音のみ正解。正解0 queryは平均から除外する。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="1525" as="geometry" />
-        </mxCell>
         <mxCell id="sedge13" edge="1" parent="1" source="C27" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S14" />
-        <mxCell id="S15" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Taxon probe&#xa;QID単位のG/L/A連結。自己除外、同label正解、分割なし。14でrank/pattern別集約。" vertex="1">
-          <mxGeometry height="105" width="300" x="4260" y="1680" as="geometry" />
-        </mxCell>
         <mxCell id="sedge14" edge="1" parent="1" source="C28" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S15" />
-        <mxCell id="S16" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：graph入力と辺&#xa;parent_taxonを親→子の有向辺、undirected=false。GCN/SAGE/GRACEは学習可能initial embedding＋自己ループで伝播。placeholderの扱いはqids/metadataで確認。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="-490" as="geometry" />
-        </mxCell>
         <mxCell id="sedge15" edge="1" parent="1" source="C16" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S16" />
-        <mxCell id="S17" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：GCN/SAGE/GRACE学習&#xa;GCNはGAE negative sampling、SAGEはmean＋近傍[25,10]、GRACEはedge drop 2視点のin-batch contrastive loss。GRACE保存はencoder出力。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="-345" as="geometry" />
-        </mxCell>
         <mxCell id="sedge16" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S17" />
-        <mxCell id="S18" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Node2Vec/TransE&#xa;Node2Vecは有向walk、p=q=1、window学習、行き止まりで終了。TransEはparent_taxonの(h,r,t)にhead/tail corruptionとmargin lossを適用。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="-200" as="geometry" />
-        </mxCell>
         <mxCell id="sedge17" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S18" />
-        <mxCell id="S19" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：graph出力対応&#xa;embeddings.npy[i]↔qids.json[i]。training_trace等は条件確認用。L2正規化は実験側のcosine計算時に行う。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="-55" as="geometry" />
-        </mxCell>
         <mxCell id="sedge18" edge="1" parent="1" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S19" />
-        <mxCell id="S20" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：音声埋込み行&#xa;wav2vec2=16kHz・全体・時間平均、BirdNET=48kHz・3秒窓・pb。Perch=別環境・32kHz相当・5秒窓、内部checkpoint/集約は未確認。manifest行がembeddings行に対応。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="90" as="geometry" />
-        </mxCell>
         <mxCell id="sedge19" edge="1" parent="1" source="C11" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S20" />
-        <mxCell id="S21" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Taxon label探索&#xa;parent_taxonを上方向へ辿る最近傍order/family祖先をlabel_qidにする。label_name/distanceを出力。親欠損・循環・該当なしは空欄。複数親は推測選択しない。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="235" as="geometry" />
-        </mxCell>
         <mxCell id="sedge20" edge="1" parent="1" source="C06" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S21" />
-        <mxCell id="S22" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：代表値とrun探索&#xa;言語は(qid,ordinal,surface_id,text)先頭。音声は(QID,path)窓平均後、共通pathから代表を選ぶ。selected_runs優先、autoは必要ファイル完了run。13Bはselectedのみ。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="380" as="geometry" />
-        </mxCell>
         <mxCell id="sedge21" edge="1" parent="1" source="C21" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S22" />
-        <mxCell id="S23" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：共通集合と録音数&#xa;complete_qid_countはrunと他modality共通集合の交差件数。12Bは録音数表にないQIDを除外、12Cは0扱い。numRecordingsはAPI値でlocal file数ではない。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="525" as="geometry" />
-        </mxCell>
         <mxCell id="sedge22" edge="1" parent="1" source="C22" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S23" />
-        <mxCell id="S24" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Experiment 1計算&#xa;行L2正規化後S=XX^T、対角=1.0。12AはQID昇順全件、12Bは(-numRecordings,QID)上位100。12Aはnpy/ID等、12Bはheatmap/distributionを出力。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="670" as="geometry" />
-        </mxCell>
         <mxCell id="sedge23" edge="1" parent="1" source="C24" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S24" />
-        <mxCell id="S25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：Experiment 2閾値/描画&#xa;対角除外上三角のp95（NumPy線形補間）、score以上を辺にする。union weight=max、union_thresholdは再選別せず記録。全QID/孤立ノードを描画しspring_layout(seed=42,k=.85,iterations=200)を共有。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="815" as="geometry" />
-        </mxCell>
         <mxCell id="sedge24" edge="1" parent="1" source="C26" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S25" />
-        <mxCell id="S26" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：13A評価&#xa;録音単位で同path自身を除外、同QID別録音を正解。AP=全候補順位のprecision合計/全relevant数、MRR=最初の正解の逆数、nDCG@10/50/100。正解0 queryは平均から除外。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="960" as="geometry" />
-        </mxCell>
         <mxCell id="sedge25" edge="1" parent="1" source="C27" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S26" />
-        <mxCell id="S27" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：13B評価&#xa;P@k=正解/k、R@k=正解/全正解、F1=調和平均、AP@10=precision合計/全正解、RRはtop10内の最初の正解。正解0も平均含むがevaluated_query_countから除外。境界同点規則は未確認。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="1105" as="geometry" />
-        </mxCell>
         <mxCell id="sedge26" edge="1" parent="1" source="C28" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S27" />
-        <mxCell id="S28" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;" value="詳細：再利用・固定境界&#xa;本体、行対応、selected_runs、対象QID、labels、代表値、metadataを一組で参照。既存/partial/failedの再利用条件は実装依存。日時・版・hash・依存環境が無ければ未確認/未記録。" vertex="1">
-          <mxGeometry height="125" width="330" x="4620" y="1250" as="geometry" />
-        </mxCell>
         <mxCell id="sedge27" edge="1" parent="1" source="C30" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="S28" />
-        <mxCell id="C08M" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="8準備 make download-audio-models&#xa;処理：音声モデルcacheを事前取得&#xa;出力：data/external/models/audio/huggingface/等" vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="1840" as="geometry" />
-        </mxCell>
-        <mxCell id="C10R" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="7補修 make repair-xeno-canto-audio&#xa;処理：raw audioをdecode検査し修復reportを生成&#xa;出力：xeno_canto_audio_repair.tsv/json" vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="1995" as="geometry" />
-        </mxCell>
-        <mxCell id="C10F" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="8F make finetune-wav2vec2-crossval&#xa;処理：raw audioで5-fold wav2vec2 fine-tune&#xa;出力：data/external/models/audio/wav2vec2-finetuned/wav2vec2-model_0..4/" vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="2150" as="geometry" />
-        </mxCell>
-        <mxCell id="C11F" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="8F make build-audio-embeddings-wav2vec2-finetuned&#xa;処理：foldモデルから音声埋込みを生成&#xa;出力：data/external/embeddings/audio/wav2vec2-finetuned/..." vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="2305" as="geometry" />
-        </mxCell>
-        <mxCell id="C22S" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="10確認 make inspect-multimodal-sources&#xa;処理：selected/auto-discover runとmetadataを検査&#xa;出力：診断標準出力" vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="2460" as="geometry" />
-        </mxCell>
-        <mxCell id="C22G" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" value="準備 make check-gpu / check-birdnet-gpu&#xa;処理：CUDA/TensorFlowのGPU認識を確認&#xa;出力：診断標準出力" vertex="1">
-          <mxGeometry height="115" width="320" x="4260" y="2615" as="geometry" />
-        </mxCell>
         <mxCell id="optC08M" edge="1" parent="1" source="C08M" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="C11" />
         <mxCell id="optC10R" edge="1" parent="1" source="C10R" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="C10F" />
         <mxCell id="optC10F" edge="1" parent="1" source="C10F" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=block;html=1;" target="C11F" />
