@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="Codex">
   <diagram id="command-workflow" name="研究処理フローチャート（コマンド単位）">
-    <mxGraphModel dx="410475" dy="256188" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
+    <mxGraphModel dx="405353" dy="253124" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="0" pageScale="1" pageWidth="1600" pageHeight="1200" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -360,9 +360,6 @@
         <mxCell id="bNakAFRgnnS8bUFGIcVo-90" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="&lt;b&gt;Cとは？&lt;/b&gt;" vertex="1">
           <mxGeometry height="90" width="60" x="2130" y="3407.5" as="geometry" />
         </mxCell>
-        <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-56" edge="1" parent="1" source="5sPo0Cs-Y_7tHh5cRBhe-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.25;exitY=1;exitDx=0;exitDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;" target="C27">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-62" edge="1" parent="1" source="5sPo0Cs-Y_7tHh5cRBhe-1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;defaultLabelBackgroundColor=page;labelPadding=0 4;strokeColor=light-dark(#000000,#33FF33);strokeWidth=2;" target="5sPo0Cs-Y_7tHh5cRBhe-45">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
@@ -442,6 +439,12 @@
           <mxGeometry height="50" relative="1" width="50" as="geometry">
             <mxPoint x="1056" y="3050" as="sourcePoint" />
             <mxPoint x="200" y="3770" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="5sPo0Cs-Y_7tHh5cRBhe-74" edge="1" parent="1" source="5sPo0Cs-Y_7tHh5cRBhe-1" style="endArrow=classic;html=1;rounded=0;defaultLabelBackgroundColor=page;labelPadding=0 4;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;strokeColor=light-dark(#000000,#33FF33);strokeWidth=2;" target="C27" value="">
+          <mxGeometry height="50" relative="1" width="50" as="geometry">
+            <mxPoint x="1186" y="2470" as="sourcePoint" />
+            <mxPoint x="330" y="3190" as="targetPoint" />
           </mxGeometry>
         </mxCell>
       </root>
