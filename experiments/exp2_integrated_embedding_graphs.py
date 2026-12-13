@@ -16,7 +16,6 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.lines import Line2D
 import matplotlib.patheffects as path_effects
 from matplotlib.colors import to_rgb
 import networkx as nx
@@ -286,22 +285,6 @@ def _draw_readable_panel(
             zorder=3,
         )
 
-    if integrated:
-        legend_colors = {
-            "G": "#d62728",
-            "L": "#f5a623",
-            "A": "#1f77b4",
-            "G+L": "#d97706",
-            "G+A": "#9467bd",
-            "L+A": "#2ca02c",
-            "G+L+A": "#111111",
-        }
-        handles = [
-            Line2D([0], [0], color=edge_color, lw=1.8, label=key)
-            for key, edge_color in legend_colors.items()
-        ]
-        ax.legend(handles=handles, title="Edge source", loc="upper center", bbox_to_anchor=(0.5, -0.015), ncol=4, frameon=False, fontsize=8)
-
     ax.set_title(title, pad=12, fontsize=12)
     ax.set_axis_off()
     ax.margins(0.18)
@@ -412,6 +395,13 @@ def run(args: argparse.Namespace) -> None:
         output_dir = PROJECT_ROOT / output_dir
     run_dir = output_dir / f"G_{args.graph_label}__L_{args.language_label}__A_{args.audio_label}"
     run_dir.mkdir(parents=True, exist_ok=True)
+
+    # Remove artifacts from the former exact-shared-edge visualization.  Those
+    # figures are no longer part of EXP2; keeping them in a reused output
+    # directory could make stale counterexample figures appear to be current.
+    for stale_path in run_dir.glob("shared_*"):
+        if stale_path.is_file():
+            stale_path.unlink()
 
     for modality in ["G", "L", "A", "U"]:
         if modality == "U":
