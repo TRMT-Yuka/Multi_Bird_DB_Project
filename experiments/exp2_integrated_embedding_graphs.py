@@ -16,6 +16,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.lines import Line2D
+import matplotlib.patheffects as path_effects
 import networkx as nx
 import numpy as np
 
@@ -146,6 +148,131 @@ def _draw_panel(
     ax.set_axis_off()
 
 
+def _readable_layout(graph: nx.Graph) -> dict[str, np.ndarray]:
+    """Place nodes over a wider area for the paper-readable rendering."""
+    # The original force-directed layout concentrates the largest component.
+    # A deterministic jittered grid spreads every selected QID over the full
+    # canvas without imposing a circular structure on the graph.
+    nodes = list(graph.nodes())
+    columns = int(np.ceil(np.sqrt(len(nodes)))) if nodes else 1
+    rows = int(np.ceil(len(nodes) / columns)) if nodes else 1
+    rng = np.random.default_rng(42)
+    positions: dict[str, np.ndarray] = {}
+    for index, node in enumerate(nodes):
+        row, column = divmod(index, columns)
+        x = (column + 0.5) / columns
+        y = 1.0 - (row + 0.5) / rows
+        jitter_x = rng.uniform(-0.16, 0.16) / columns
+        jitter_y = rng.uniform(-0.16, 0.16) / rows
+        positions[node] = np.array([x + jitter_x, y + jitter_y], dtype=float)
+    if positions:
+        matrix = np.asarray(list(positions.values()))
+        minimum = matrix.min(axis=0)
+        maximum = matrix.max(axis=0)
+        for node, point in positions.items():
+            positions[node] = 2.0 * (point - minimum) / np.maximum(maximum - minimum, 1e-12) - 1.0
+    return positions
+
+
+def _draw_readable_panel(
+    ax,
+    graph: nx.Graph,
+    pos: dict[str, np.ndarray],
+    title: str,
+    color: str,
+    labels: dict[str, str],
+    integrated: bool = False,
+) -> None:
+    """Draw a less dense, labeled version without changing the original output."""
+    degrees = dict(graph.degree())
+    node_values = [degrees.get(node, 0) for node in graph.nodes()]
+    node_sizes = [35 + 8 * degrees.get(node, 0) for node in graph.nodes()]
+
+    if integrated:
+        combination_colors = {
+            "G": "#d62728",
+            "L": "#f5a623",
+            "A": "#1f77b4",
+            "G+L": "#d97706",
+            "G+A": "#9467bd",
+            "L+A": "#2ca02c",
+            "G+L+A": "#111111",
+        }
+        grouped_edges: dict[str, list[tuple[str, str]]] = {}
+        for source, target, data in graph.edges(data=True):
+            modality_set = data.get("modalities", set())
+            key = "+".join(
+                modality for modality in ["G", "L", "A"] if modality in modality_set
+            )
+            grouped_edges.setdefault(key, []).append((source, target))
+        for key, edges in sorted(grouped_edges.items()):
+            nx.draw_networkx_edges(
+                graph,
+                pos,
+                ax=ax,
+                edgelist=edges,
+                edge_color=combination_colors.get(key, "#777777"),
+                width=1.35 if "+" in key else 0.95,
+                alpha=1.0,
+            )
+    else:
+        nx.draw_networkx_edges(graph, pos, ax=ax, edge_color=color, width=1.10, alpha=1.0)
+
+    nx.draw_networkx_nodes(
+        graph,
+        pos,
+        ax=ax,
+        node_size=node_sizes,
+        node_color="#ffffff",
+        edgecolors="#111111",
+        linewidths=0.35,
+        alpha=0.94,
+    )
+
+    centroid = np.mean(np.asarray(list(pos.values())), axis=0) if pos else np.zeros(2)
+    for node, point in pos.items():
+        direction = np.asarray(point) - centroid
+        norm = float(np.linalg.norm(direction))
+        if norm < 1e-9:
+            direction = np.array([0.0, 1.0])
+            norm = 1.0
+        label_point = np.asarray(point) + 0.105 * direction / norm
+        ax.text(
+            label_point[0],
+            label_point[1],
+            labels.get(node, node),
+            fontsize=10.0,
+            fontweight="bold",
+            color="#111111",
+            ha="center",
+            va="center",
+            rotation=0.0,
+            bbox={"boxstyle": "round,pad=0.20", "facecolor": "white", "alpha": 0.94, "edgecolor": "#777777", "linewidth": 0.25},
+            path_effects=[path_effects.withStroke(linewidth=1.5, foreground="white")],
+            zorder=3,
+        )
+
+    if integrated:
+        legend_colors = {
+            "G": "#d62728",
+            "L": "#f5a623",
+            "A": "#1f77b4",
+            "G+L": "#d97706",
+            "G+A": "#9467bd",
+            "L+A": "#2ca02c",
+            "G+L+A": "#111111",
+        }
+        handles = [
+            Line2D([0], [0], color=edge_color, lw=1.8, label=key)
+            for key, edge_color in legend_colors.items()
+        ]
+        ax.legend(handles=handles, title="Edge source", loc="upper center", bbox_to_anchor=(0.5, -0.015), ncol=4, frameon=False, fontsize=8)
+
+    ax.set_title(title, pad=12, fontsize=12)
+    ax.set_axis_off()
+    ax.margins(0.18)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Build exp2 integrated graph visualization from selected embedding runs.")
     parser.add_argument("--embedding-root", default=str(DEFAULT_EMBEDDING_ROOT))
@@ -158,6 +285,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--top-k", type=int, default=100)
     parser.add_argument("--use-selected-runs", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--auto-discover", action=argparse.BooleanOptionalAction, default=True)
+    parser.add_argument("--readable", action="store_true", help="Also write a spread-out, labeled rendering without overwriting the original SVGs.")
     return parser
 
 
@@ -201,13 +329,29 @@ def run(args: argparse.Namespace) -> None:
     matrices: dict[str, np.ndarray] = {}
     thresholds: dict[str, float] = {}
     edge_sets: dict[str, list[tuple[str, str, float]]] = {}
+    vectors_by_modality: dict[str, np.ndarray] = {}
     for run, modality in zip(selected_runs, ["G", "L", "A"], strict=True):
         vectors = np.stack([vector_maps[run.name][qid] for qid in qids], axis=0).astype(np.float32)
+        vectors_by_modality[modality] = vectors
         matrix = cosine_similarity_matrix(vectors)
         threshold, edges = _build_edge_sets(matrix, qids)
         matrices[modality] = matrix
         thresholds[modality] = threshold
         edge_sets[modality] = edges
+
+    # For multimodal figures, concatenate the selected modality embeddings
+    # first, then compute cosine similarity and keep the top 5% of pairs. This
+    # follows the same construction used by the search experiments.
+    integrated_edge_sets: dict[str, list[tuple[str, str, float]]] = {}
+    integrated_thresholds: dict[str, float] = {}
+    for combination in ["GL", "GA", "LA", "GLA"]:
+        combined_vectors = np.concatenate(
+            [vectors_by_modality[modality] for modality in combination], axis=1
+        )
+        combined_matrix = cosine_similarity_matrix(combined_vectors)
+        threshold, edges = _build_edge_sets(combined_matrix, qids)
+        integrated_thresholds[combination] = threshold
+        integrated_edge_sets[combination] = edges
 
     union_graph = nx.Graph()
     union_graph.add_nodes_from(qids)
@@ -270,6 +414,101 @@ def run(args: argparse.Namespace) -> None:
         fig.savefig(run_dir / filename, bbox_inches="tight", pad_inches=0.4, format="svg")
         plt.close(fig)
 
+    if args.readable:
+        readable_pos = _readable_layout(union_graph)
+        readable_modality_colors = {
+            "G": "#d62728",
+            "L": "#ff8c00",
+            "A": "#1f77b4",
+            "U": "#777777",
+        }
+        for modality in ["G", "L", "A", "U"]:
+            graph = union_graph if modality == "U" else nx.Graph()
+            if modality != "U":
+                graph.add_nodes_from(qids)
+                graph.add_edges_from((u, v, {"weight": score}) for u, v, score in edge_sets[modality])
+            fig, ax = plt.subplots(figsize=(20, 16), dpi=220)
+            _draw_readable_panel(
+                ax,
+                graph,
+                readable_pos,
+                title=(
+                    f"{MODALITY_STYLES[modality]['title']} (readable, top-{len(qids)})"
+                    if modality != "U"
+                    else f"Integrated (readable, top-{len(qids)})"
+                ),
+                color=readable_modality_colors[modality],
+                labels=english_labels,
+                integrated=modality == "U",
+            )
+            filename = {
+                "G": "graph_readable.svg",
+                "L": "language_readable.svg",
+                "A": "audio_readable.svg",
+                "U": "integrated_readable.svg",
+            }[modality]
+            fig.savefig(run_dir / filename, bbox_inches="tight", pad_inches=0.4, format="svg")
+            fig.savefig(run_dir / filename.replace(".svg", ".png"), bbox_inches="tight", pad_inches=0.4, format="png")
+            plt.close(fig)
+
+        # Also export one figure for each exact overlap category.  Every
+        # category uses the same 100-node positions as the modality panels so
+        # that the figures can be compared node by node.
+        for combination in ["G+L", "G+A", "L+A", "G+L+A"]:
+            combination_graph = nx.Graph()
+            combination_graph.add_nodes_from(qids)
+            for source, target, data in union_graph.edges(data=True):
+                modality_set = data.get("modalities", set())
+                modalities = "+".join(
+                    modality for modality in ["G", "L", "A"] if modality in modality_set
+                )
+                if modalities == combination:
+                    combination_graph.add_edge(source, target, modalities=set(combination.split("+")))
+            if combination_graph.number_of_edges() == 0:
+                continue
+            fig, ax = plt.subplots(figsize=(20, 16), dpi=220)
+            _draw_readable_panel(
+                ax,
+                combination_graph,
+                readable_pos,
+                title=f"Exact shared edges: {combination} only ({combination_graph.number_of_edges()} edges)",
+                color="#777777",
+                labels=english_labels,
+                integrated=True,
+            )
+            stem = f"shared_{combination.replace('+', '')}_readable"
+            fig.savefig(run_dir / f"{stem}.svg", bbox_inches="tight", pad_inches=0.4, format="svg")
+            fig.savefig(run_dir / f"{stem}.png", bbox_inches="tight", pad_inches=0.4, format="png")
+            plt.close(fig)
+
+        # Export multimodal graphs based on concatenated embeddings. These
+        # are separate from the legacy exact-overlap figures above.
+        for combination in ["GL", "GA", "LA", "GLA"]:
+            combination_graph = nx.Graph()
+            combination_graph.add_nodes_from(qids)
+            combination_graph.add_edges_from(
+                (source, target, {"weight": score, "modalities": set(combination)})
+                for source, target, score in integrated_edge_sets[combination]
+            )
+            fig, ax = plt.subplots(figsize=(20, 16), dpi=220)
+            _draw_readable_panel(
+                ax,
+                combination_graph,
+                readable_pos,
+                title=(
+                    f"Concatenated embedding: {combination} "
+                    f"(top 5%, {len(integrated_edge_sets[combination])} edges, "
+                    f"threshold={integrated_thresholds[combination]:.4f})"
+                ),
+                color="#777777",
+                labels=english_labels,
+                integrated=True,
+            )
+            stem = f"integrated_{combination}_readable"
+            fig.savefig(run_dir / f"{stem}.svg", bbox_inches="tight", pad_inches=0.4, format="svg")
+            fig.savefig(run_dir / f"{stem}.png", bbox_inches="tight", pad_inches=0.4, format="png")
+            plt.close(fig)
+
     (run_dir / "metadata.json").write_text(
         json.dumps(
             {
@@ -279,6 +518,10 @@ def run(args: argparse.Namespace) -> None:
                 "audio_label": args.audio_label,
                 "qid_count": len(qids),
                 "thresholds": thresholds,
+                "integrated_thresholds": integrated_thresholds,
+                "integrated_edge_counts": {
+                    combination: len(edges) for combination, edges in integrated_edge_sets.items()
+                },
                 "union_threshold": union_threshold,
                 "edge_counts": {modality: len(edges) for modality, edges in edge_sets.items()},
                 "union_edge_count": union_graph.number_of_edges(),
