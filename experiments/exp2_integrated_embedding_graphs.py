@@ -18,6 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.lines import Line2D
 import matplotlib.patheffects as path_effects
+from matplotlib.colors import to_rgb
 import networkx as nx
 import numpy as np
 
@@ -111,6 +112,18 @@ def _normalize(values: list[float]) -> list[float]:
     return [(value - min_value) / (max_value - min_value) for value in values]
 
 
+def _similarity_alpha(score: float) -> float:
+    """Map cosine similarity to opacity: 1.0 is opaque, lower scores fade."""
+    return float(np.clip(0.15 + 0.85 * score, 0.15, 1.0))
+
+
+def _node_color(base_color: str, degree: int, maximum_degree: int) -> tuple[float, float, float]:
+    """Use the edge color as the node hue and darken it with node degree."""
+    strength = 0.2 if maximum_degree <= 0 else 0.2 + 0.8 * degree / maximum_degree
+    rgb = np.asarray(to_rgb(base_color), dtype=float)
+    return tuple((1.0 - strength) + strength * rgb)
+
+
 def _draw_panel(
     ax,
     graph: nx.Graph,
@@ -187,6 +200,7 @@ def _draw_readable_panel(
     degrees = dict(graph.degree())
     node_values = [degrees.get(node, 0) for node in graph.nodes()]
     node_sizes = [35 + 8 * degrees.get(node, 0) for node in graph.nodes()]
+    maximum_degree = max(node_values, default=0)
 
     if integrated:
         combination_colors = {
@@ -199,12 +213,14 @@ def _draw_readable_panel(
             "G+L+A": "#111111",
         }
         grouped_edges: dict[str, list[tuple[str, str]]] = {}
+        grouped_alphas: dict[str, list[float]] = {}
         for source, target, data in graph.edges(data=True):
             modality_set = data.get("modalities", set())
             key = "+".join(
                 modality for modality in ["G", "L", "A"] if modality in modality_set
             )
             grouped_edges.setdefault(key, []).append((source, target))
+            grouped_alphas.setdefault(key, []).append(_similarity_alpha(float(data.get("weight", 0.0))))
         for key, edges in sorted(grouped_edges.items()):
             nx.draw_networkx_edges(
                 graph,
@@ -213,17 +229,35 @@ def _draw_readable_panel(
                 edgelist=edges,
                 edge_color=combination_colors.get(key, "#777777"),
                 width=1.35 if "+" in key else 0.95,
-                alpha=1.0,
+                alpha=grouped_alphas[key],
             )
     else:
-        nx.draw_networkx_edges(graph, pos, ax=ax, edge_color=color, width=1.10, alpha=1.0)
+        edges = list(graph.edges(data=True))
+        nx.draw_networkx_edges(
+            graph,
+            pos,
+            ax=ax,
+            edgelist=[(source, target) for source, target, _ in edges],
+            edge_color=color,
+            width=1.10,
+            alpha=[_similarity_alpha(float(data.get("weight", 0.0))) for _, _, data in edges],
+        )
+
+    if integrated:
+        panel_keys = {
+            "+".join(modality for modality in ["G", "L", "A"] if modality in data.get("modalities", set()))
+            for _, _, data in graph.edges(data=True)
+        }
+        panel_color = combination_colors.get(next(iter(panel_keys)), color) if len(panel_keys) == 1 else color
+    else:
+        panel_color = color
 
     nx.draw_networkx_nodes(
         graph,
         pos,
         ax=ax,
         node_size=node_sizes,
-        node_color="#ffffff",
+        node_color=[_node_color(panel_color, degrees.get(node, 0), maximum_degree) for node in graph.nodes()],
         edgecolors="#111111",
         linewidths=0.35,
         alpha=0.94,
@@ -451,38 +485,7 @@ def run(args: argparse.Namespace) -> None:
             fig.savefig(run_dir / filename.replace(".svg", ".png"), bbox_inches="tight", pad_inches=0.4, format="png")
             plt.close(fig)
 
-        # Also export one figure for each exact overlap category.  Every
-        # category uses the same 100-node positions as the modality panels so
-        # that the figures can be compared node by node.
-        for combination in ["G+L", "G+A", "L+A", "G+L+A"]:
-            combination_graph = nx.Graph()
-            combination_graph.add_nodes_from(qids)
-            for source, target, data in union_graph.edges(data=True):
-                modality_set = data.get("modalities", set())
-                modalities = "+".join(
-                    modality for modality in ["G", "L", "A"] if modality in modality_set
-                )
-                if modalities == combination:
-                    combination_graph.add_edge(source, target, modalities=set(combination.split("+")))
-            if combination_graph.number_of_edges() == 0:
-                continue
-            fig, ax = plt.subplots(figsize=(20, 16), dpi=220)
-            _draw_readable_panel(
-                ax,
-                combination_graph,
-                readable_pos,
-                title=f"Exact shared edges: {combination} only ({combination_graph.number_of_edges()} edges)",
-                color="#777777",
-                labels=english_labels,
-                integrated=True,
-            )
-            stem = f"shared_{combination.replace('+', '')}_readable"
-            fig.savefig(run_dir / f"{stem}.svg", bbox_inches="tight", pad_inches=0.4, format="svg")
-            fig.savefig(run_dir / f"{stem}.png", bbox_inches="tight", pad_inches=0.4, format="png")
-            plt.close(fig)
-
-        # Export multimodal graphs based on concatenated embeddings. These
-        # are separate from the legacy exact-overlap figures above.
+        # Export multimodal graphs based on concatenated embeddings.
         for combination in ["GL", "GA", "LA", "GLA"]:
             combination_graph = nx.Graph()
             combination_graph.add_nodes_from(qids)
